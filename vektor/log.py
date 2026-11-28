@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 import logging.handlers
+import re
 from collections import deque
 from pathlib import Path
 from typing import Deque, Optional
@@ -40,7 +41,8 @@ _configured = False
 def safe_name(path: object) -> str:
     """Nom de fichier seul (sans dossier) pour le journal."""
     try:
-        return Path(str(path)).name or "?"
+        # Gere aussi les chemins Windows (« \ ») lus sous Linux/macOS.
+        return re.split(r"[\\/]", str(path).rstrip("\\/"))[-1] or "?"
     except Exception:
         return "?"
 
