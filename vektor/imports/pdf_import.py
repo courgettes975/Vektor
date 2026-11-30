@@ -65,7 +65,16 @@ def import_pdf(src: Union[str, Path, bytes], page_index: int = 0) -> Document:
 
     for operands, op in ops:
         o = op.decode() if isinstance(op, bytes) else str(op)
-        a = [float(v) for v in operands] if o not in ("gs", "Do", "sh", "BI", "ID", "EI", "Tf", "Tj", "TJ", "cs", "CS", "scn", "SCN", "sc", "SC") else operands
+        # Operateurs de contenu marque (MP, DP, BMC, BDC, EMC : ex. /TouchUp_TextEdit) et
+        # autres operateurs a operandes non numeriques : ignores, sans conversion.
+        if o in ("MP", "DP", "BMC", "BDC", "EMC", "ri", "d", "gs", "Do", "sh", "BI", "ID", "EI", "Tf", "Tj", "TJ",
+                 "cs", "CS", "scn", "SCN", "sc", "SC"):
+            a = operands
+        else:
+            try:
+                a = [float(v) for v in operands]
+            except (TypeError, ValueError):
+                continue   # operande inattendu : on saute l'operateur plutot que d'echouer
         if o == "q":
             stack.append((ctm, fill, stroke, lw))
         elif o == "Q":
